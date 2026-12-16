@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UK Offline Survival Handbook</title>
+<style>
+  :root {
+    --bg: #111413;
+    --surface: #1a1f1d;
+    --surface-2: #232a27;
+    --border: #2f3834;
+    --text: #e6eae7;
+    --muted: #9ba6a0;
+    --accent: #4ade80;
+    --accent-dim: rgba(74, 222, 128, 0.14);
+    --warn-bg: rgba(248, 113, 113, 0.12);
+    --warn-border: #f87171;
+    --warn-text: #fca5a5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    font-size: 16px;
+  }
+  .notice-banner {
+    background: #1e2923;
+    border-bottom: 1px solid var(--accent);
+    color: #d1fae5;
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    text-align: center;
+  }
+  header.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    background: #111413;
+    border-bottom: 1px solid var(--border);
+    padding: 12px 14px;
+  }
+  .topbar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    max-width: 960px;
+    margin: 0 auto 10px auto;
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+  }
+  /* Wrapped grid of chapter buttons so EVERYTHING is visible & clickable without scrolling hidden bars */
+  .nav-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .nav-pill {
+    display: inline-block;
+    text-decoration: none;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 11px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .nav-pill.active, .nav-pill:hover {
+    background: var(--accent-dim);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 20px 16px 80px 16px;
+  }
+  /* All sections remain visible in HTML so even in iOS Quick Look preview, scrolling shows the ENTIRE book! */
+  section.chapter {
+    padding-top: 16px;
+    margin-bottom: 36px;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 24px;
+    scroll-margin-top: 135px;
+  }
+  h2 {
+    font-size: 1.5rem;
+    margin: 0 0 8px 0;
+    color: #fff;
+  }
+  .lead {
+    color: var(--muted);
+    margin-top: 0;
+    margin-bottom: 16px;
+    font-size: 0.95rem;
+  }
+  h3 {
+    font-size: 1.15rem;
+    color: var(--accent);
+    margin: 0 0 10px 0;
+  }
+  h4 {
+    font-size: 1rem;
+    color: #fff;
+    margin: 14px 0 6px 0;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .warning-box {
+    background: var(--warn-bg);
+    border-left: 4px solid var(--warn-border);
+    color: var(--warn-text);
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    font-size: 0.93rem;
+  }
+  .tip-box {
+    background: var(--accent-dim);
+    border-left: 4px solid var(--accent);
+    color: #d1fae5;
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    font-size: 0.93rem;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  @media (min-width: 640px) {
+    .stats-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+  .stat-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+  .stat-val {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .stat-lbl {
+    font-size: 0.74rem;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  label.inline-lbl {
+    font-size: 0.88rem;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  select, input[type="text"], input[type="number"] {
+    background: var(--bg);
+    color: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 16px; /* Prevents iOS auto-zoom */
+  }
+  button.btn {
+    background: var(--accent);
+    color: #0b140e;
+    border: none;
+    padding: 11px 16px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button.btn-sec {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button.btn-danger {
+    background: rgba(248, 113, 113, 0.16);
+    color: #fca5a5;
+    border: 1px solid rgba(248, 113, 113, 0.35);
+  }
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 480px;
+  }
+  th, td {
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    font-size: 0.9rem;
+  }
+  th {
+    color: var(--muted);
+    font-size: 0.76rem;
+    text-transform: uppercase;
+  }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 12px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    background: var(--accent-dim);
+    color: var(--accent);
+    margin-right: 4px;
+    margin-bottom: 6px;
+  }
+  .badge-warn {
+    background: var(--warn-bg);
+    color: var(--warn-text);
+  }
+  ul, ol { padding-left: 20px; margin: 8px 0; }
+  li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+
+<div class="notice-banner" id="iosBanner">
+  <strong>iPhone / iPad Tip:</strong> If buttons don't respond inside the Files preview, tap the <strong>Share icon (square with ↑)</strong> at the bottom/top and choose <strong>Open in Safari</strong>. All chapters below can also be read simply by scrolling down!
+</div>
+
+<header class="topbar">
+  <div class="topbar-row">
+    <div class="brand"><span class="brand-dot"></span> UK Survival Handbook</div>
+    <input type="text" id="searchBox" placeholder="Filter sections..." style="width:155px; padding:6px 10px; font-size:14px;">
+  </div>
+  <nav class="nav-grid" id="navGrid">
+    <a class="nav-pill" href="#sec-tracker">1. Pantry Tracker</a>
+    <a class="nav-pill" href="#sec-water">2. Water &amp; Filters</a>
+    <a class="nav-pill" href="#sec-preservation">3. Food Preservation</a>
+    <a class="nav-pill" href="#sec-basics">4. Flour, Yeast &amp; Dairy</a>
+    <a class="nav-pill" href="#sec-subs">5. Egg &amp; Milk Swaps</a>
+    <a class="nav-pill" href="#sec-recipes">6. Ration Cookbook</a>
+    <a class="nav-pill" href="#sec-plants">7. UK Plant Field Guide</a>
+    <a class="nav-pill" href="#sec-bushcraft">8. Bushcraft, Rope &amp; Traps</a>
+    <a class="nav-pill" href="#sec-fire">9. Fire &amp; Charcoal</a>
+    <a class="nav-pill" href="#sec-essentials">10. Hygiene, First Aid &amp; Warmth</a>
+  </nav>
+</header>
+
+<main>
+  <!-- CHAPTER 1: PANTRY TRACKER -->
+  <section id="sec-tracker" class="chapter">
+    <h2>1. Pantry &amp; Ration Tracker</h2>
+    <p class="lead">Select standard UK grocery items below—calories, protein, and water values are pre-loaded using standard UK supermarket baselines. Saves automatically in Safari on your device.</p>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-val" id="statCalories">16,520</div>
+        <div class="stat-lbl">Total Calories</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="statProtein">490g</div>
+        <div class="stat-lbl">Total Protein</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="statFoodDays">4.1 Days</div>
+        <div class="stat-lbl">Food Supply</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="statWaterDays">4.0 Days</div>
+        <div class="stat-lbl">Water (3L/person)</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="controls-row">
+        <label class="inline-lbl">People:
+          <input type="number" id="peopleCount" value="2" min="1" max="20" style="width:68px;">
+        </label>
+        <label class="inline-lbl">Daily kcal/person:
+          <input type="number" id="dailyCalTarget" value="2000" min="1000" max="4000" step="100" style="width:88px;">
+        </label>
+        <button type="button" class="btn-sec" id="btnExport">Save Backup</button>
+        <button type="button" class="btn-sec" id="btnImportTrigger">Load Backup</button>
+        <input type="file" id="importFile" style="display:none" accept=".json">
+      </div>
+
+      <h3>Add Standard UK Pantry Item</h3>
+      <div class="controls-row">
+        <select id="pantryPreset" style="flex:1; min-width:220px; max-width:100%;">
+          <option value="">-- Tap to Choose Food or Water --</option>
+          <optgroup label="Tinned Beans, Veg &amp; Tomatoes">
+            <option value="Baked Beans (420g tin)|1|340|20|0">Baked Beans (420g tin) — 340 kcal | 20g protein</option>
+            <option value="Chopped Tomatoes (400g tin)|1|88|4|0">Chopped Tomatoes (400g tin) — 88 kcal | 4g protein</option>
+            <option value="Red Kidney Beans (400g tin)|1|250|18|0">Red Kidney Beans (400g tin) — 250 kcal | 18g protein</option>
+            <option value="Chickpeas (400g tin)|1|280|16|0">Chickpeas (400g tin) — 280 kcal | 16g protein</option>
+            <option value="Butter / Cannellini Beans (400g tin)|1|240|16|0">Butter / Cannellini Beans (400g tin) — 240 kcal | 16g protein</option>
+            <option value="Garden Peas (300g tin)|1|165|12|0">Garden Peas (300g tin) — 165 kcal | 12g protein</option>
+            <option value="Sweetcorn (325g tin)|1|230|7|0">Sweetcorn (325g tin) — 230 kcal | 7g protein</option>
+            <option value="New Potatoes (560g tin)|1|220|5|0">New Potatoes (560g tin) — 220 kcal | 5g protein</option>
+            <option value="Tinned Soup (400g tin)|1|210|6|0">Tinned Soup (400g tin) — 210 kcal | 6g protein</option>
+            <option value="Tinned Rice Pudding (400g tin)|1|380|12|0">Tinned Rice Pudding (400g tin) — 380 kcal | 12g protein</option>
+            <option value="Tinned Fruit in Juice (400g tin)|1|180|2|0">Tinned Fruit in Juice (400g tin) — 180 kcal | 2g protein</option>
+          </optgroup>
+          <optgroup label="Tinned Meat &amp; Fish">
+            <option value="Tuna Chunks in Oil (145g tin)|1|195|26|0">Tuna Chunks in Oil (145g tin) — 195 kcal | 26g protein</option>
+            <option value="Tuna Chunks in Brine (145g tin)|1|115|26|0">Tuna Chunks in Brine (145g tin) — 115 kcal | 26g protein</option>
+            <option value="Sardines / Mackerel (120g tin)|1|215|21|0">Sardines / Mackerel (120g tin) — 215 kcal | 21g protein</option>
+            <option value="Corned Beef (340g tin)|1|730|85|0">Corned Beef (340g tin) — 730 kcal | 85g protein</option>
+            <option value="Stewed Steak in Gravy (400g tin)|1|440|52|0">Stewed Steak in Gravy (400g tin) — 440 kcal | 52g protein</option>
+            <option value="Chopped Pork / Spam (300g tin)|1|890|42|0">Chopped Pork / Spam (300g tin) — 890 kcal | 42g protein</option>
+          </optgroup>
+          <optgroup label="Dry Grains, Pasta, Pulses &amp; Baking">
+            <option value="Porridge Oats (1kg bag)|1|3740|110|0">Porridge Oats (1kg bag) — 3,740 kcal | 110g protein</option>
+            <option value="Dry Rice (1kg bag)|1|3500|75|0">Dry White/Basmati Rice (1kg bag) — 3,500 kcal | 75g protein</option>
+            <option value="Dry Pasta (500g bag)|1|1760|60|0">Dry Pasta (500g bag) — 1,760 kcal | 60g protein</option>
+            <option value="Dried Red Split Lentils (500g bag)|1|1650|120|0">Dried Red Split Lentils (500g bag) — 1,650 kcal | 120g protein</option>
+            <option value="Plain / Self-Raising Flour (1.5kg bag)|1|5100|140|0">Plain / Self-Raising Flour (1.5kg bag) — 5,100 kcal | 140g protein</option>
+            <option value="Granulated Sugar (1kg bag)|1|4000|0|0">Granulated Sugar (1kg bag) — 4,000 kcal | 0g protein</option>
+            <option value="Instant Mash Potato (120g pack)|1|420|9|0">Instant Mash Potato (120g pack) — 420 kcal | 9g protein</option>
+          </optgroup>
+          <optgroup label="Fats, Spreads, Dairy &amp; Biscuits">
+            <option value="Sunflower / Vegetable Oil (1L)|1|8280|0|0">Sunflower / Vegetable Oil (1L) — 8,280 kcal | 0g protein</option>
+            <option value="Peanut Butter (340g jar)|1|2040|85|0">Peanut Butter (340g jar) — 2,040 kcal | 85g protein</option>
+            <option value="Clear Honey (340g jar)|1|1030|1|0">Clear Honey (340g jar) — 1,030 kcal | 1g protein</option>
+            <option value="Jam / Marmalade (454g jar)|1|1150|1|0">Jam / Marmalade (454g jar) — 1,150 kcal | 1g protein</option>
+            <option value="UHT Milk (1L carton)|1|460|34|1">UHT Milk (1L carton) — 460 kcal | 34g protein | 1L fluid</option>
+            <option value="Digestive Biscuits (400g pack)|1|1920|28|0">Digestive Biscuits (400g pack) — 1,920 kcal | 28g protein</option>
+            <option value="Cream Crackers (200g pack)|1|880|20|0">Cream Crackers (200g pack) — 880 kcal | 20g protein</option>
+            <option value="Chocolate Bar (100g)|1|535|7|0">Chocolate Bar (100g) — 535 kcal | 7g protein</option>
+          </optgroup>
+          <optgroup label="Water &amp; Hydration">
+            <option value="Still Water (2 Litre bottle)|1|0|0|2">Still Water (2 Litre bottle) — 2 Litres</option>
+            <option value="Still Water Multipack (12 Litres)|1|0|0|12">Still Water Multipack (12 Litres) — 12 Litres</option>
+            <option value="5 Litre Water Container|1|0|0|5">5 Litre Water Container — 5 Litres</option>
+          </optgroup>
+        </select>
+        <input type="number" id="presetQty" value="1" min="1" style="width:72px;" aria-label="Quantity">
+        <button type="button" class="btn" id="btnAddPreset">+ Add</button>
+      </div>
+
+      <h4>Add Custom Item</h4>
+      <div class="controls-row">
+        <input type="text" id="customName" placeholder="Item name" style="flex:2; min-width:140px;">
+        <input type="number" id="customQty" placeholder="Qty" value="1" min="1" style="width:65px;">
+        <input type="number" id="customCal" placeholder="kcal each" min="0" style="width:100px;">
+        <input type="number" id="customProt" placeholder="Protein (g)" min="0" style="width:100px;">
+        <input type="number" id="customWater" placeholder="Water (L)" min="0" step="0.5" style="width:100px;">
+        <button type="button" class="btn" id="btnAddCustom">Add Custom</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Your Stored Supplies</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Qty</th>
+              <th>Calories</th>
+              <th>Protein</th>
+              <th>Water</th>
+              <th>Adjust</th>
+            </tr>
+          </thead>
+          <tbody id="pantryBody">
+            <tr><td><strong>Baked Beans (420g tin)</strong></td><td>6</td><td>2,040</td><td>120g</td><td>-</td><td>Open in Safari to edit</td></tr>
+            <tr><td><strong>Porridge Oats (1kg bag)</strong></td><td>2</td><td>7,480</td><td>220g</td><td>-</td><td>Open in Safari to edit</td></tr>
+            <tr><td><strong>Dry Rice (1kg bag)</strong></td><td>2</td><td>7,000</td><td>150g</td><td>-</td><td>Open in Safari to edit</td></tr>
+            <tr><td><strong>Still Water Multipack (12 Litres)</strong></td><td>2</td><td>0</td><td>0g</td><td>24L</td><td>Open in Safari to edit</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER 2: WATER & FILTRATION -->
+  <section id="sec-water" class="chapter">
+    <h2>2. Water Storage &amp; Purification</h2>
+    <p class="lead">You can survive 3 weeks without food, 3 days without water, and 3 hours without shelter in freezing wet conditions. Always filter dirty water first, then disinfect it.</p>
+
+    <div class="card">
+      <h3>Emergency Water Storage</h3>
+      <ul>
+        <li><strong>Daily Target:</strong> 3 litres per person per day minimum (2L drinking, 1L cooking and rehydrating dry food).</li>
+        <li><strong>The Bathtub Trick:</strong> At the first sign of mains outage, scrub your bathtub, plug it, and fill it immediately (~150–200 litres). Fill every pot, kettle, and empty bottle too.</li>
+        <li><strong>Hidden Home Water:</strong> Your cold-water header tank in the loft and the clean water in your toilet cistern (only if there is no blue chemical block inside) are safe once boiled or treated.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>DIY Bio-Sand &amp; Charcoal Gravity Filter</h3>
+      <ol>
+        <li>Cut the bottom off a large clean plastic bottle (or drill a small drainage hole in the bottom of a clean bucket).</li>
+        <li>Layer from bottom to top:
+          <ul>
+            <li><strong>Bottom:</strong> Clean cotton cloth or folded T-shirt (stops charcoal washing out).</li>
+            <li><strong>Layer 2 (5–8 cm):</strong> Finely crushed homemade hardwood charcoal (traps chemicals, heavy metals, and bad odours).</li>
+            <li><strong>Layer 3 (5–8 cm):</strong> Clean fine sand (traps mud, silt, and parasites).</li>
+            <li><strong>Top (5 cm):</strong> Small washed pebbles/gravel (stops leaves clogging the sand).</li>
+          </ul>
+        </li>
+        <li>Pour dirty water through slowly and discard the first litre until it runs clear.</li>
+      </ol>
+      <h4>Mandatory Disinfection (After Filtering)</h4>
+      <ul>
+        <li><strong>Rolling Boil (Best):</strong> Bring clear filtered water to a vigorous rolling boil for <strong>1 full minute</strong>.</li>
+        <li><strong>Unscented Plain Bleach (Fallback):</strong> Must be plain sodium hypochlorite (4%–6%) with <strong>NO fragrance or thickeners</strong>. Add <strong>2 drops per 1 litre</strong> of clear water (4 drops if cloudy), stir, and wait <strong>30 minutes</strong>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- CHAPTER 3: FOOD PRESERVATION -->
+  <section id="sec-preservation" class="chapter">
+    <h2>3. Food Preservation (Without a Fridge or Freezer)</h2>
+    <p class="lead">If power goes out, eat fridge food within 4 hours and freezer food within 24–48 hours (keep the door closed!). Use these traditional methods to preserve fresh meat, fish, vegetables, and fruit for months without electricity.</p>
+
+    <div class="card">
+      <h3>1. Dry Salting &amp; Curing Meat or Fish</h3>
+      <p>Salt draws moisture out of meat so bacteria cannot grow. Use pure salt (sea salt, rock salt, or plain table salt—avoid iodised if possible, though any salt works in an emergency).</p>
+      <ol>
+        <li><strong>Slice Thin:</strong> Cut lean meat (remove all fat, as fat goes rancid) or filleted fish into thin strips no thicker than 1–2 cm.</li>
+        <li><strong>Pack in Salt:</strong> Rub salt into every surface. Layer in a clean glass, ceramic, or food-safe plastic tub with 1 cm of salt on the bottom, a layer of meat, and another layer of salt covering it completely.</li>
+        <li><strong>Drain Brine:</strong> Keep cool for 3–5 days, pouring off any liquid that pools.</li>
+        <li><strong>Dry &amp; Store:</strong> Hang the salted strips in a dry, airy, fly-free spot (or near a warm stove) until hard and leathery. Soak in fresh water for 2–3 hours before boiling in stews to remove excess salt.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h3>2. Lacto-Fermentation (Preserving Veg in Salt Brine)</h3>
+      <p>Turns cabbage, carrots, turnips, green beans, or wild greens into vitamin-rich sauerkraut/pickles that last 6+ months in a cool cupboard.</p>
+      <ol>
+        <li><strong>Shred &amp; Weigh:</strong> Finely shred firm vegetables (e.g., white/red cabbage) into a clean bowl.</li>
+        <li><strong>2% Salt Rule:</strong> Add <strong>20g of salt per 1kg of vegetables</strong> (roughly 1 level tablespoon per 1kg).</li>
+        <li><strong>Massage:</strong> Squeeze and massage the veg with clean hands for 5–10 minutes until it releases enough natural juice to submerge itself.</li>
+        <li><strong>Submerge Air-Free:</strong> Pack tightly into a clean jar so the vegetables stay <em>completely underneath the liquid brine</em> (weigh down with a smaller clean jar or boiled pebble). Cover loosely so gas can escape, keep at room temperature for 1–2 weeks, then store cool.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h3>3. Vinegar Pickling &amp; Root Cellar Clamp Storage</h3>
+      <ul>
+        <li><strong>Quick Vinegar Pickles:</strong> Boil equal parts vinegar (5% acidity) and water with 1 tbsp salt per 500ml. Pour boiling hot over packed jars of onions, beetroot, eggs, or cauliflower and seal lids while hot.</li>
+        <li><strong>Root Cellar / Earth Clamp (Potatoes, Carrots, Swede):</strong> Never wash root veg before storing (moisture causes rot)—just brush off loose soil. Layer them in a cardboard box or bucket filled with <strong>dry sand, dry sawdust, or dry autumn leaves</strong> in a cool dark shed or garage so they don't touch each other.</li>
+        <li><strong>Air-Drying Herbs, Apples &amp; Berries:</strong> Slice apples into thin rings, thread onto clean string, and hang near a warm ceiling or stove until leathery and dry. Store in airtight jars.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- CHAPTER 4: SCRATCH STAPLES -->
+  <section id="sec-basics" class="chapter">
+    <h2>4. Making Staples from Scratch (Flour, Yeast, Butter &amp; Cheese)</h2>
+    <div class="card">
+      <h3>1. Making Flour Without a Mill</h3>
+      <ul>
+        <li><strong>Oat Flour:</strong> Put dry porridge oats in a heavy bag and crush with a rolling pin, wine bottle, or between two flat clean stones, then sieve.</li>
+        <li><strong>Lentil / Chickpea Flour:</strong> Dry-roast lentils or chickpeas in a pan for 5 minutes until brittle, then crush to powder. High protein for flatbreads and thickening stews.</li>
+        <li><strong>Acorn Flour:</strong> Collect oak acorns in autumn, shell them, and boil in several changes of water until the water stays clear (removes bitter tannins), then dry and grind.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>2. Wild Sourdough Starter (Infinite Yeast)</h3>
+      <ol>
+        <li><strong>Day 1:</strong> Mix 50g flour + 50ml lukewarm water in a clean jar. Cover loosely with a cloth at room temperature.</li>
+        <li><strong>Days 2–5:</strong> Every 24 hours, discard half, then stir in 50g fresh flour + 50ml water.</li>
+        <li><strong>Ready (Day 5–7):</strong> When it doubles in size within 4–6 hours and smells pleasantly tangy and bubbly, use 100g starter + 500g flour + 325ml water + 10g salt to bake bread.</li>
+        <li><strong>Shelf-Stable Storage:</strong> Spread active starter thinly on greaseproof paper, let air-dry into brittle flakes, and store in a dry jar. Add water and flour to revive it months later.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h3>3. Homemade Baking Powder, Cheese &amp; Ghee</h3>
+      <ul>
+        <li><strong>Baking Powder:</strong> Mix 1 part bicarbonate of soda + 2 parts cream of tartar (or use 1/2 tsp bicarb + 1 tsp vinegar/lemon juice per 250g plain flour).</li>
+        <li><strong>Quick Curd Cheese (Paneer):</strong> Boil 1L full-fat milk (fresh or UHT), stir in 2 tbsp vinegar or lemon juice, turn off heat, and strain curds through a clean tea towel for 30 mins.</li>
+        <li><strong>Ghee (Fridge-Free Butter):</strong> Simmer unsalted butter gently on low heat for 15–20 mins until milk solids brown at the bottom and water evaporates. Strain clear golden oil into a jar — keeps for months without refrigeration.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- CHAPTER 5: SUBSTITUTES -->
+  <section id="sec-subs" class="chapter">
+    <h2>5. Egg, Milk, Butter &amp; Sugar Swaps</h2>
+    <div class="card">
+      <h3>Egg Replacements (Per 1 Egg)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Substitute</th><th>How to Prepare</th><th>Best For</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Chickpea Water (Aquafaba)</strong></td><td>3 tbsp liquid from a tin of chickpeas or white beans.</td><td>Cakes, pancakes, mayo, binding.</td></tr>
+            <tr><td><strong>Flax / Chia Egg</strong></td><td>1 tbsp ground flaxseed + 3 tbsp warm water (rest 10 mins).</td><td>Bread, muffins, veggie burgers.</td></tr>
+            <tr><td><strong>Mashed Potato / Banana</strong></td><td>3 tbsp smooth mash (savoury) or ripe banana (sweet).</td><td>Fritters, patties, dense cakes.</td></tr>
+            <tr><td><strong>Vinegar + Bicarb</strong></td><td>1 tsp bicarb of soda + 1 tbsp vinegar.</td><td>Light sponge cakes without eggs.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Milk, Butter &amp; Sugar Swaps</h3>
+      <ul>
+        <li><strong>1 Cup (240ml) Milk:</strong> Shake 30g rolled oats + 250ml cold water + pinch of salt for 30 seconds and strain through a cloth for instant oat milk. Potato boiling water also makes rich savoury sauces.</li>
+        <li><strong>100g Butter:</strong> Use 80ml sunflower/vegetable oil, 100g mashed white beans (for baking), or rendered meat dripping (for pastry).</li>
+        <li><strong>100g Sugar:</strong> Use 75g honey/golden syrup (reduce liquid by 2 tbsp), or grated carrot/mashed sultanas to sweeten cakes naturally.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- CHAPTER 6: RECIPES -->
+  <section id="sec-recipes" class="chapter">
+    <h2>6. Ration &amp; Storecupboard Cookbook</h2>
+    <div class="card">
+      <h3>1. 15-Minute Skillet Flatbreads (No Yeast, No Oven)</h3>
+      <span class="badge">2 Ingredients</span> <span class="badge">Frying Pan</span>
+      <p>Mix <strong>250g flour + 1/2 tsp salt + ~150ml warm water</strong> into a soft dough. Divide into 6 balls, roll flat, and cook in a dry hot frying pan for 1–2 minutes per side until puffed and browned.</p>
+    </div>
+
+    <div class="card">
+      <h3>2. WWII Irish Soda Bread (No Yeast)</h3>
+      <span class="badge">Egg-Free</span> <span class="badge">40 Mins</span>
+      <p>Mix <strong>450g flour + 1 tsp bicarb + 1 tsp salt</strong>. Stir in <strong>350ml soured milk</strong> (UHT or oat milk + 1 tbsp vinegar left for 5 mins). Shape into a round, slash a deep cross on top, and bake at 200°C (or in a covered pot over coals) for 30–35 mins.</p>
+    </div>
+
+    <div class="card">
+      <h3>3. Wartime Eggless &amp; Milkless Chocolate Cake</h3>
+      <span class="badge">No Dairy/Eggs</span> <span class="badge">Morale Booster</span>
+      <p>Whisk <strong>225g plain flour, 3 tbsp cocoa powder, 150g sugar (or 100g honey), 1 tsp bicarb, 1/2 tsp salt</strong>. Stir in <strong>75ml oil, 1 tbsp vinegar, and 240ml cold water</strong>. Pour immediately into a greased tin and bake at 180°C for 25–30 mins.</p>
+    </div>
+
+    <div class="card">
+      <h3>4. Smokey Corned Beef &amp; Bean Hash</h3>
+      <span class="badge">High Protein</span> <span class="badge">One Pan</span>
+      <p>Fry <strong>1 tin sliced new potatoes</strong> in 1 tbsp oil until crisp. Add <strong>1 tin cubed corned beef</strong> for 3 mins, then stir in <strong>1 tin baked beans</strong> and black pepper/paprika. Simmer 5 mins. Feeds 3–4.</p>
+    </div>
+
+    <div class="card">
+      <h3>5. Red Lentil &amp; Tomato Dhal</h3>
+      <span class="badge">Cheap Dry Staples</span>
+      <p>Simmer <strong>250g rinsed red split lentils + 1 tin chopped tomatoes + 600ml water + 1 stock cube + 1 tsp curry powder</strong> gently for 20 mins until thick. Serve with rice or skillet flatbreads.</p>
+    </div>
+
+    <div class="card">
+      <h3>6. Duvet / Haybox Fuel-Saving Trick</h3>
+      <p>Boil rice, pasta, or lentils in a lidded pot for just <strong>2 minutes</strong>, turn off the heat, and wrap the covered pot tightly inside a thick duvet or sleeping bag for 35–45 minutes. Trapped heat finishes cooking the food using 80% less gas or firewood.</p>
+    </div>
+  </section>
+
+  <!-- CHAPTER 7: UK PLANT FIELD GUIDE -->
+  <section id="sec-plants" class="chapter">
+    <h2>7. UK Hedgerow Field Guide (Food &amp; Medicine)</h2>
+    <div class="warning-box">
+      <strong>DEADLY LOOKALIKES TO MEMORIZE FIRST:</strong><br>
+      • <strong>Hemlock:</strong> Smooth hollow stem with <strong>purple blotches</strong>; smells like mouse urine. Avoid ALL white umbrella flowers until expert.<br>
+      • <strong>Hemlock Water Dropwort:</strong> Wet ditches/streams; parsnip-like roots smelling of celery. Most toxic plant in Britain.<br>
+      • <strong>Foxglove:</strong> Velvety soft downy leaves in a rosette before purple bell flowers (unlike rough, prickly Comfrey).<br>
+      • <strong>Yew Tree:</strong> Dark flat evergreen needles and red berries with a hard seed inside. Lethal.
+    </div>
+
+    <div class="card">
+      <h3>1. Stinging Nettle (<em>Urtica dioica</em>)</h3>
+      <span class="badge">Food</span> <span class="badge">Cordage</span> <span class="badge">Medicine</span>
+      <p>Pick the top 4–6 young leaves with gloves. Boiling for 2 minutes removes the sting completely. Packed with iron, calcium, and protein for soups or tea. Mature tall stems can be peeled and twisted into strong natural rope.</p>
+    </div>
+
+    <div class="card">
+      <h3>2. Dandelion (<em>Taraxacum officinale</em>)</h3>
+      <span class="badge">100% Edible</span> <span class="badge">Coffee Sub</span>
+      <p>Hairless toothed leaves from a central rosette with milky white sap. Young leaves make greens (blanch 1 min to cut bitterness); flowers make fritters; roasted chopped taproots brew into caffeine-free coffee.</p>
+    </div>
+
+    <div class="card">
+      <h3>3. Hawthorn (<em>Crataegus monogyna</em>)</h3>
+      <span class="badge">Spring Leaves</span> <span class="badge">Autumn Haws</span>
+      <p>Nutty young spring leaves ("bread and cheese") are great raw in salads. Simmer autumn red berries and sieve out the hard seeds to make tangy fruit leather or sauce. Tea supports heart circulation.</p>
+    </div>
+
+    <div class="card">
+      <h3>4. Wild Garlic / Ramsons (<em>Allium ursinum</em>)</h3>
+      <span class="badge">Spring</span> <span class="badge">Antimicrobial</span>
+      <p>Broad woodland leaves that <strong>MUST smell strongly of garlic when crushed</strong> (never pick lookalikes without a garlic smell). Leaves, flowers, and bulbs are edible raw or cooked.</p>
+    </div>
+
+    <div class="card">
+      <h3>5. Plantain (<em>Plantago lanceolata / major</em>) — Nature's Bandage</h3>
+      <span class="badge">First Aid</span> <span class="badge">Year-Round</span>
+      <p>Low lawn/path weed with tough parallel stringy veins. Crush or chew a clean leaf into a green paste and press onto bee stings, nettle stings, bites, or minor cuts to stop itching and speed healing.</p>
+    </div>
+
+    <div class="card">
+      <h3>6. Rosehips, Bramble, Yarrow &amp; Bulrush</h3>
+      <ul>
+        <li><strong>Rosehips:</strong> 20x more Vitamin C than oranges. Always scoop out the irritating hairy seeds before simmering shells into tea or syrup.</li>
+        <li><strong>Bramble (Blackberry):</strong> High-energy berries; dried leaves brew into an astringent tea that helps stop diarrhoea.</li>
+        <li><strong>Yarrow:</strong> Feathery aromatic leaves; crushed clean leaves packed onto cuts help clot blood fast.</li>
+        <li><strong>Bulrush / Reedmace:</strong> Peel spring shoots for cucumber-like white cores; dig underwater roots in winter for starchy flour; brown seed fluff makes top-tier fire tinder.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- CHAPTER 8: BUSHCRAFT, ROPE MAKING & TRAPPING -->
+  <section id="sec-bushcraft" class="chapter">
+    <h2>8. Bushcraft &amp; Survival: Rope Making, Tools &amp; Trapping</h2>
+    <p class="lead">Essential wilderness and off-grid fieldcraft: twisting natural plant fibres into strong cordage, crafting field tools, and passive hunting traps.</p>
+
+    <div class="card">
+      <h3>1. Step-by-Step Natural Rope Making (Reverse-Wrap Cordage)</h3>
+      <p><strong>Best UK Plants for Rope:</strong> Stinging nettle stalks (harvested late summer), bramble runners (scrape thorns off with the back of a knife), willow inner bark, or honeysuckle vines.</p>
+      <ol>
+        <li><strong>Strip the Fibres:</strong> Crush the hollow green stem flat, snap the woody core inside, and peel away the tough outer green/brown skin in long strips. Let dry slightly so they become flexible rather than slippery.</li>
+        <li><strong>Start the Twist:</strong> Tie a simple overhand knot at the top of two equal fibre bundles and hold the knot in your left hand.</li>
+        <li><strong>Twist Away, Wrap Toward:</strong> With your right fingers, twist the <strong>top strand away from you</strong> until it kinks tightly, then pull that twisted strand <strong>down and toward you</strong> over the bottom strand (so the bottom strand becomes the new top strand).</li>
+        <li><strong>Repeat &amp; Splice:</strong> Repeat "twist away, wrap toward you." When one strand gets thin, lay a fresh strip of fibre alongside it and keep twisting—the friction locks the new piece in seamlessly to make rope of any length.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h3>2. Trapping &amp; Passive Hunting Systems</h3>
+      <div class="warning-box">
+        <strong>UK Legal Notice:</strong> Under the Wildlife and Countryside Act 1981, setting self-locking snares, unapproved spring traps, or trapping protected wildlife is illegal in the UK during normal times. Study these designs for genuine life-threatening survival emergencies only.
+      </div>
+
+      <h4>A. Figure-4 Deadfall Trap (Small Game / Rodents)</h4>
+      <p>Uses three notched sticks to hold up a heavy flat rock over bait:</p>
+      <ol>
+        <li><strong>1. Upright Post:</strong> Carve a chisel-shaped top and a square notch halfway down the front.</li>
+        <li><strong>2. Diagonal Release Stick:</strong> Carve a notch near the top that rests on the chisel tip of the Upright Post, and a bevelled tip at the bottom.</li>
+        <li><strong>3. Horizontal Bait Stick:</strong> Carve a notch in the middle that locks into the Upright Post's middle notch, and a notch near the front that catches the bottom tip of the Diagonal Stick.</li>
+        <li><strong>Set &amp; Bait:</strong> Rest a heavy flat stone on top of the Diagonal Stick, angled down over the bait end of the Horizontal Stick (smeared with peanut butter, nut meat, or fat). When an animal nibbles the bait, the trigger collapses instantly.</li>
+      </ol>
+
+      <h4>B. Simple Rabbit Loop Snare</h4>
+      <ul>
+        <li><strong>Materials:</strong> Thin brass wire (20–24 gauge) or waxed natural cordage tied into a small slip-loop.</li>
+        <li><strong>Sizing &amp; Placement:</strong> Make the loop roughly <strong>10 cm (a fist's width)</strong> across. Position the bottom of the loop <strong>4 fingers (~7 cm) off the ground</strong> directly over a narrow, well-worn rabbit path ("run") through grass or under a fence, anchored firmly to a driven wooden stake.</li>
+      </ul>
+
+      <h4>C. Bottle Minnow &amp; Crayfish Funnel Trap (Zero-Effort Protein)</h4>
+      <ol>
+        <li>Take a 2-litre plastic bottle and cut off the top third just below the shoulder.</li>
+        <li>Turn the cut funnel top upside down, push it inside the bottle body so the spout points inward, and tie/wire the edges together.</li>
+        <li>Poke small holes in the bottle so it sinks, put bait inside (crushed snails, bread crusts, bacon rind, or tinned fish), weigh down with a stone, and tie a retrieval cord to the riverbank in slow-moving water.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h3>3. Field Tools &amp; Pine Resin Glue</h3>
+      <ul>
+        <li><strong>Splitting Wood Without an Axe (Batoning):</strong> Place a sturdy fixed-blade knife across the top of a log end and tap the back spine with a heavy wooden club ("baton") to split logs safely down to dry inner wood.</li>
+        <li><strong>Pine Resin Glue (Pitch):</strong> Gently melt hardened pine sap in a tin over hot embers (keep away from open flames—it is flammable) and stir in 20% crushed charcoal powder plus a pinch of dry grass. Hardens like epoxy for fixing tool handles or waterproofing seams.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- CHAPTER 9: FIRE & CHARCOAL -->
+  <section id="sec-fire" class="chapter">
+    <h2>9. Fire Lighting &amp; Making Charcoal</h2>
+    <div class="card">
+      <h3>1. Lighting a Fire in Damp UK Weather</h3>
+      <ol>
+        <li><strong>Dry Base:</strong> Lay down a raft of dry bark or sticks so wet mud doesn't chill your embers.</li>
+        <li><strong>Tinder:</strong> Silver birch bark (peels like paper, burns even when wet), cotton wool rubbed with Vaseline, or fluffy bulrush seed heads.</li>
+        <li><strong>Kindling:</strong> Snap dead twigs <em>still attached to standing trees</em> (branches lying on the ground are damp).</li>
+        <li><strong>Fuelwood:</strong> Ash burns even when green/unseasoned; oak, beech, and birch produce long-lasting hot coals.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h3>2. How to Make Lump Charcoal (For Water Filters &amp; Smokeless Cooking)</h3>
+      <ol>
+        <li>Pack a clean metal biscuit/paint tin tightly with dry hardwood sticks (hazel, oak, birch). Poke <strong>one small nail hole</strong> in the centre of the lid.</li>
+        <li>Set the closed tin inside a hot campfire. After 15–20 mins, flammable wood gas will jet out of the hole and burn like a gas burner.</li>
+        <li>Once the gas jets stop (45–60 mins), pull the tin out with tongs/sticks and <strong>immediately plug the hole</strong> with mud or a twig so oxygen cannot enter.</li>
+        <li>Wait at least 2 hours until completely cold before opening (hot charcoal bursts into ash if exposed to air).</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- CHAPTER 10: HYGIENE, FIRST AID & WARMTH -->
+  <section id="sec-essentials" class="chapter">
+    <h2>10. Hygiene, First Aid &amp; Blackout Warmth</h2>
+    <div class="card">
+      <h3>1. Twin-Bucket Emergency Toilet</h3>
+      <p>If mains water fails, <strong>stop flushing your toilet</strong> so waste doesn't block indoor pipes.</p>
+      <ul>
+        <li><strong>Bucket 1 (Liquids):</strong> Collect urine separately; dilute 1:5 with water to pour on soil away from water sources.</li>
+        <li><strong>Bucket 2 (Solids):</strong> Line a sturdy bucket with a heavy bin bag and cover waste after every use with <strong>sawdust, dry soil, wood ash, or shredded paper</strong> to eliminate flies and odour. Tie and bury deep (&gt;60 cm) away from gardens and streams.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>2. Homemade Oral Rehydration Salts (ORS)</h3>
+      <p>For severe diarrhoea or vomiting, dissolve into <strong>1 Litre of clean safe water</strong>: <strong>6 level teaspoons of sugar</strong> + <strong>1/2 level teaspoon of salt</strong>. Sip slowly.</p>
+    </div>
+
+    <div class="card">
+      <h3>3. Blackout Warmth &amp; Comms</h3>
+      <ul>
+        <li><strong>Heat One Room:</strong> Pick one small room, hang blankets over windows/doorways, and pitch a pop-up tent indoors to trap body heat (+8–10°C warmer inside).</li>
+        <li><strong>Carbon Monoxide Warning:</strong> <strong>NEVER</strong> use a charcoal BBQ, camping gas stove, or generator indoors or in a garage/tent.</li>
+        <li><strong>Emergency Radio:</strong> Keep a battery or wind-up AM/FM radio tuned to <strong>BBC Radio 4</strong> for official national broadcasts if mobile networks and internet fail.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script>
+(function() {
+  var defaultPantry = [
+    { name: "Baked Beans (420g tin)", qty: 6, cal: 340, prot: 20, water: 0 },
+    { name: "Porridge Oats (1kg bag)", qty: 2, cal: 3740, prot: 110, water: 0 },
+    { name: "Dry Rice (1kg bag)", qty: 2, cal: 3500, prot: 75, water: 0 },
+    { name: "Still Water Multipack (12 Litres)", qty: 2, cal: 0, prot: 0, water: 12 }
+  ];
+
+  var pantry = defaultPantry;
+  try {
+    var saved = localStorage.getItem('ukSurvivalPantry_v3');
+    if (saved) pantry = JSON.parse(saved);
+  } catch (e) {}
+
+  function savePantry() {
+    try {
+      localStorage.setItem('ukSurvivalPantry_v3', JSON.stringify(pantry));
+    } catch (e) {}
+    renderPantry();
+  }
+
+  function addOrMerge(name, qty, cal, prot, water) {
+    var found = false;
+    for (var i = 0; i < pantry.length; i++) {
+      if (pantry[i].name.toLowerCase() === name.toLowerCase()) {
+        pantry[i].qty += qty;
+        found = true;
+        break;
+      }
+    }
+    if (!found) {
+      pantry.push({ name: name, qty: qty, cal: cal, prot: prot, water: water });
+    }
+    savePantry();
+  }
+
+  function renderPantry() {
+    var tbody = document.getElementById('pantryBody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    var totCal = 0, totProt = 0, totWater = 0;
+
+    for (var i = 0; i < pantry.length; i++) {
+      var item = pantry[i];
+      var c = item.qty * item.cal;
+      var p = item.qty * item.prot;
+      var w = item.qty * item.water;
+      totCal += c;
+      totProt += p;
+      totWater += w;
+
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td><strong>' + item.name + '</strong></td>' +
+        '<td>' + item.qty + '</td>' +
+        '<td>' + c.toLocaleString() + '</td>' +
+        '<td>' + p.toLocaleString() + 'g</td>' +
+        '<td>' + (w > 0 ? w + 'L' : '-') + '</td>' +
+        '<td style="white-space:nowrap;">' +
+          '<button type="button" class="btn-sec" data-act="inc" data-idx="' + i + '" style="padding:5px 10px;">+1</button> ' +
+          '<button type="button" class="btn-sec" data-act="dec" data-idx="' + i + '" style="padding:5px 10px;">-1</button> ' +
+          '<button type="button" class="btn-sec btn-danger" data-act="del" data-idx="' + i + '" style="padding:5px 9px;">X</button>' +
+        '</td>';
+      tbody.appendChild(tr);
+    }
+
+    var people = Math.max(1, parseInt(document.getElementById('peopleCount').value, 10) || 1);
+    var target = Math.max(500, parseInt(document.getElementById('dailyCalTarget').value, 10) || 2000);
+    document.getElementById('statCalories').textContent = totCal.toLocaleString();
+    document.getElementById('statProtein').textContent = totProt.toLocaleString() + 'g';
+    document.getElementById('statFoodDays').textContent = (totCal / (people * target)).toFixed(1) + ' Days';
+    document.getElementById('statWaterDays').textContent = (totWater / (people * 3)).toFixed(1) + ' Days';
+  }
+
+  document.getElementById('btnAddPreset').addEventListener('click', function() {
+    var val = document.getElementById('pantryPreset').value;
+    var qty = parseInt(document.getElementById('presetQty').value, 10) || 1;
+    if (!val) {
+      alert('Tap the dropdown menu first to choose an item.');
+      return;
+    }
+    var parts = val.split('|');
+    addOrMerge(parts[0], qty, parseFloat(parts[2]), parseFloat(parts[3]), parseFloat(parts[4]));
+    document.getElementById('presetQty').value = 1;
+  });
+
+  document.getElementById('btnAddCustom').addEventListener('click', function() {
+    var name = document.getElementById('customName').value.trim();
+    var qty = parseInt(document.getElementById('customQty').value, 10) || 1;
+    var cal = parseFloat(document.getElementById('customCal').value) || 0;
+    var prot = parseFloat(document.getElementById('customProt').value) || 0;
+    var water = parseFloat(document.getElementById('customWater').value) || 0;
+    if (!name) {
+      alert('Please enter an item name.');
+      return;
+    }
+    addOrMerge(name, qty, cal, prot, water);
+    document.getElementById('customName').value = '';
+    document.getElementById('customCal').value = '';
+    document.getElementById('customProt').value = '';
+    document.getElementById('customWater').value = '';
+  });
+
+  document.getElementById('pantryBody').addEventListener('click', function(e) {
+    var btn = e.target.closest('button');
+    if (!btn) return;
+    var idx = parseInt(btn.getAttribute('data-idx'), 10);
+    var act = btn.getAttribute('data-act');
+    if (act === 'inc') pantry[idx].qty += 1;
+    if (act === 'dec') {
+      pantry[idx].qty -= 1;
+      if (pantry[idx].qty <= 0) pantry.splice(idx, 1);
+    }
+    if (act === 'del') pantry.splice(idx, 1);
+    savePantry();
+  });
+
+  document.getElementById('peopleCount').addEventListener('change', renderPantry);
+  document.getElementById('dailyCalTarget').addEventListener('change', renderPantry);
+
+  document.getElementById('btnExport').addEventListener('click', function() {
+    var blob = new Blob([JSON.stringify(pantry, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'pantry-backup.json';
+    a.click();
+  });
+
+  document.getElementById('btnImportTrigger').addEventListener('click', function() {
+    document.getElementById('importFile').click();
+  });
+
+  document.getElementById('importFile').addEventListener('change', function(e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+      try {
+        pantry = JSON.parse(ev.target.result);
+        savePantry();
+        alert('Backup restored!');
+      } catch (err) {
+        alert('Invalid backup file.');
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById('searchBox').addEventListener('input', function() {
+    var q = this.value.trim().toLowerCase();
+    var sections = document.querySelectorAll('section.chapter');
+    for (var i = 0; i < sections.length; i++) {
+      if (!q || sections[i].textContent.toLowerCase().indexOf(q) !== -1) {
+        sections[i].style.display = 'block';
+      } else {
+        sections[i].style.display = 'none';
+      }
+    }
+  });
+
+  renderPantry();
+})();
+</script>
+</body>
+</html>
